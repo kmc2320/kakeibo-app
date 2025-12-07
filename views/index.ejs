@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>My Blog</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+    .panel { background:#eee; padding:16px; border-radius:8px; }
+    input, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; }
+    button { padding:8px 16px; border:0; border-radius:8px; background:#111; color:#fff; cursor:pointer; }
+    .toolbar { display:flex; gap:12px; align-items:center; justify-content:center; }
+    .toolbar input { width:280px; }
+  </style>
+</head>
+<body>
+  <h1>My Blog</h1>
+
+  <form class="toolbar" action="/search" method="POST">
+    <label>キーワード検索:</label>
+    <input type="text" name="q" />
+    <button type="submit">検索</button>
+  </form>
+
+  <div class="panel">
+    <h2>新しいブログを追加</h2>
+    <form action="/" method="POST">
+      <p>タイトル:</p>
+      <input type="text" name="title" required />
+
+      <p>投稿日:</p>
+      <input type="date" name="postedAt" />
+
+      <p>内容:</p>
+      <textarea name="content" rows="4" required></textarea>
+
+      <p><button type="submit">追加</button></p>
+    </form>
+  </div>
+
+  <% if (blogs.length === 0) { %>
+    <p>投稿はまだありません。</p>
+  <% } %>
+
+  <% blogs.forEach(b => { %>
+    <div class="card">
+      <h3><%= b.title %></h3>
+      <p>投稿日: <%= b.postedAt.toISOString().slice(0,10) %></p>
+      <p><%= b.content %></p>
+    </div>
+  <% }) %>
+</body>
+</html>

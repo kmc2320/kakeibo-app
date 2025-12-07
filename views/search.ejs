@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>検索結果</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+    button { padding:8px 16px; border:0; border-radius:8px; background:#111; color:#fff; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>キーワード検索結果「<%= q %>」</h1>
+
+  <% if (results.length === 0) { %>
+    <p>該当する記事はありませんでした。</p>
+  <% } %>
+
+  <% results.forEach(b => { %>
+    <div class="card">
+      <h3><%= b.title %></h3>
+      <p>投稿日: <%= b.postedAt.toISOString().slice(0,10) %></p>
+      <p><%= b.content %></p>
+    </div>
+  <% }) %>
+
+  <form action="/" method="GET">
+    <button type="submit">戻る</button>
+  </form>
+</body>
+</html>
