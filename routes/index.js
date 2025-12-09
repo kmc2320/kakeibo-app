@@ -1,57 +1,72 @@
-const express = require("express");
-const router = express.Router();
+var express = require("express");
+var router = express.Router();
+
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
-// メインページ：一覧＋投稿フォーム
+// メインページ（家計簿）
 router.get("/", async (req, res) => {
   try {
-    const blogs = await prisma.blog.findMany({
-      orderBy: { postedAt: "desc" },
+    // ログインしているか確認
+    const userId = req.session.userId;
+    if (!userId) {
+      return res.redirect("/login");
+    }
+
+    // クエリパラメータを取得
+    const { type, start, end } = req.query;
+
+    // 検索条件のベース（ログイン中のユーザーだけ）
+    const where = { userId };
+
+    // 収支タイプフィルタ
+if (type && type !== "all") {
+  where.type = type;
+}
+
+// 日付フィルタ
+if (start && end) {
+  const startDate = new Date(start + "T00:00:00+09:00");
+  const endDate   = new Date(end   + "T23:59:59+09:00");
+
+  where.createdAt = {
+    gte: startDate,
+    lte: endDate
+  };
+}
+
+
+    // アイテム取得（新しい順）
+    const items = await prisma.item.findMany({
+      where,
+      orderBy: { createdAt: "desc" }
     });
-    res.render("index", { blogs });
+
+    // サマリー計算
+    const income = items
+      .filter((i) => i.type === "income")
+      .reduce((a, b) => a + b.amount, 0);
+
+    const expense = items
+      .filter((i) => i.type === "expense")
+      .reduce((a, b) => a + b.amount, 0);
+
+    const balance = income - expense;
+
+    // テンプレートに渡す値
+    res.render("index", {
+      items,
+      income,
+      expense,
+      balance,
+      queryType: type || "all",
+      queryStart: start || "",
+      queryEnd: end || ""
+    });
+
   } catch (err) {
     console.error(err);
-    res.status(500).send("Error loading blogs");
-  }
-});
-
-// 新規投稿（タイトル・投稿日・内容）
-// <form action="/" method="POST"> に合わせてルートは "/" の POST にしています
-router.post("/", async (req, res) => {
-  const { title, postedAt, content } = req.body;
-  try {
-    // postedAt は <input type="date"> から "YYYY-MM-DD" で来る想定
-    // ずれ防止のため 00:00:00 を UTC 扱いで入れる
-    const date = postedAt ? new Date(`${postedAt}T00:00:00Z`) : new Date();
-
-    await prisma.blog.create({
-      data: { title, postedAt: date, content },
-    });
-    res.redirect("/");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error creating blog");
-  }
-});
-
-// 検索結果表示ページ（POSTのみ） /search
-router.post("/search", async (req, res) => {
-  const q = (req.body.q || "").trim();
-  try {
-    const results = await prisma.blog.findMany({
-      where: {
-        OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { content: { contains: q, mode: "insensitive" } },
-        ],
-      },
-      orderBy: { postedAt: "desc" },
-    });
-    res.render("search", { q, results });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error searching");
+    res.status(500).send("Error rendering index page");
   }
 });
 

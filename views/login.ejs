@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ログイン</title>
+  <link rel="stylesheet" href="/stylesheets/style.css" />
+</head>
+<body>
+
+<header>
+  <h1>ログイン</h1>
+</header>
+
+<div class="container">
+  <% if (typeof message !== "undefined" && message) { %>
+    <p style="color: red;"><%= message %></p>
+  <% } %>
+
+  <div class="form-box">
+    <form action="/login" method="post">
+      <label>メールアドレス</label>
+      <input type="email" name="email" required />
+
+      <label>パスワード</label>
+      <input type="password" name="password" required />
+
+      <button type="submit">ログイン</button>
+    </form>
+  </div>
+
+  <p style="margin-top:20px;">
+    <a href="/register">新規登録はこちら</a>
+  </p>
+
+</div>
+
+</body>
+</html>

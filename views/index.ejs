@@ -1,53 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <title>My Blog</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
-    .panel { background:#eee; padding:16px; border-radius:8px; }
-    input, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; }
-    button { padding:8px 16px; border:0; border-radius:8px; background:#111; color:#fff; cursor:pointer; }
-    .toolbar { display:flex; gap:12px; align-items:center; justify-content:center; }
-    .toolbar input { width:280px; }
-  </style>
+  <meta charset="UTF-8">
+  <title>家計簿アプリ</title>
+  <link rel="stylesheet" href="/stylesheets/style.css" />
 </head>
 <body>
-  <h1>My Blog</h1>
 
-  <form class="toolbar" action="/search" method="POST">
-    <label>キーワード検索:</label>
-    <input type="text" name="q" />
-    <button type="submit">検索</button>
-  </form>
+<header>
+  <h1>My Wallet</h1>
+  <a class="btn-logout" href="/logout">ログアウト</a>
+</header>
 
-  <div class="panel">
-    <h2>新しいブログを追加</h2>
-    <form action="/" method="POST">
-      <p>タイトル:</p>
-      <input type="text" name="title" required />
+<div class="container dashboard">
 
-      <p>投稿日:</p>
-      <input type="date" name="postedAt" />
+  <!-- 上部：バランスカード -->
+  <div class="balance-card">
+  <h3>現在の残高</h3>
 
-      <p>内容:</p>
-      <textarea name="content" rows="4" required></textarea>
+  <!-- ★中央寄せのためのクラス追加 -->
+  <h1 class="balance-center">
+    ￥ <%= balance.toLocaleString() %>
+  </h1>
 
-      <p><button type="submit">追加</button></p>
-    </form>
+  <div class="summary">
+    <span>収入 ￥ <%= income.toLocaleString() %></span>
+    <span>支出 ￥ <%= expense.toLocaleString() %></span>
   </div>
+</div>
 
-  <% if (blogs.length === 0) { %>
-    <p>投稿はまだありません。</p>
-  <% } %>
 
-  <% blogs.forEach(b => { %>
-    <div class="card">
-      <h3><%= b.title %></h3>
-      <p>投稿日: <%= b.postedAt.toISOString().slice(0,10) %></p>
-      <p><%= b.content %></p>
-    </div>
-  <% }) %>
+  <!-- 中央：クイックアクション -->
+  <!-- 中央：クイックアクション -->
+<section class="quick-actions">
+  <button type="button" class="quick-btn" onclick="location.href='/item/new'">
+    <span>＋</span>
+    <small>追加</small>
+  </button>
+</section>
+
+
+  <!-- フィルター -->
+  <section class="filter-box glass">
+    <form action="/" method="get">
+      <div class="filter-row">
+        <label>区分</label>
+        <select name="type">
+          <option value="all"    <%= (queryType === "all" || !queryType) ? "selected" : "" %>>すべて</option>
+          <option value="income" <%= queryType === "income" ? "selected" : "" %>>収入のみ</option>
+          <option value="expense" <%= queryType === "expense" ? "selected" : "" %>>支出のみ</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <label>開始日</label>
+        <input type="date" name="start" value="<%= queryStart %>" />
+      </div>
+
+      <div class="filter-row">
+        <label>終了日</label>
+        <input type="date" name="end" value="<%= queryEnd %>" />
+      </div>
+
+      <button type="submit">絞り込み</button>
+    </form>
+  </section>
+
+  <!-- 取引リスト -->
+  <section class="transaction-section">
+    <h2 class="section-title">最近の動き</h2>
+
+    <% if (!items || items.length === 0) { %>
+      <p class="empty-text">まだデータがありません。「追加」ボタンから登録してみましょう。</p>
+    <% } else { %>
+      <div class="transaction-list">
+        <% items.forEach(item => { %>
+          <a class="transaction-card" href="/item/detail?id=<%= item.id %>">
+            <div class="tx-icon <%= item.type === 'income' ? 'tx-income' : 'tx-expense' %>">
+              <%= item.type === "income" ? "＋" : "−" %>
+            </div>
+
+            <div class="tx-main">
+              <div class="tx-title"><%= item.event %></div>
+              <div class="tx-meta">
+                <%= item.createdAt.toLocaleDateString("ja-JP", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit"
+                }) %>
+              </div>
+            </div>
+
+            <div class="tx-amount <%= item.type === 'income' ? 'tx-income' : 'tx-expense' %>">
+              <%= item.type === "income" ? "+" : "-" %>
+              <%= item.amount.toLocaleString() %>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+</div>
+
+
 </body>
 </html>

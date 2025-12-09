@@ -37,3 +37,23 @@ model Blog {
   @@index([title])
   @@index([content])
 }
+
+model User {
+  id        Int     @id @default(autoincrement())
+  email     String  @unique
+  password  String  // ハッシュ化して保存する
+  items     Item[]
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  amount    Int
+  type      String   // "income" or "expense"
+  event     String
+  memo      String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
